@@ -16,7 +16,7 @@ if ! curl -sL --max-time 10 "$URL" \
   exit 1
 fi
 
-WEATHER_FILE="$TMP" python3 <<'PYEOF'
+OUTPUT=$(WEATHER_FILE="$TMP" python3 <<'PYEOF'
 import os, re, json, sys
 
 with open(os.environ["WEATHER_FILE"], encoding="utf-8") as f:
@@ -60,3 +60,10 @@ if zs:
         if name and hint:
             print(f"- {name}：{hint} — {des}")
 PYEOF
+)
+
+echo "$OUTPUT"
+
+lark-cli im +messages-send --as bot \
+  --chat-id "oc_47b1f2e6b56e99fb51c69388e74f2b82" \
+  --markdown "$OUTPUT" >/dev/null 2>&1 || true
